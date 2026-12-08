@@ -50,6 +50,17 @@ ktlint {
     ignoreFailures = false
 }
 
+configurations.configureEach {
+    resolutionStrategy {
+        force(
+            libs.bouncycastle.bcprov.get(),
+            libs.jackson.core.get(),
+            libs.jackson.databind.get(),
+            libs.jackson.annotations.get()
+        )
+    }
+}
+
 dependencies {
     implementation libs.androidx.core.ktx
     implementation libs.androidx.appcompat
@@ -60,6 +71,9 @@ dependencies {
     implementation libs.coroutines.android
     implementation libs.coroutines.core
     implementation libs.web3j.core
+    // Explicit pins so Socket/Gradle see patched versions (web3j still declares older ones)
+    implementation libs.bouncycastle.bcprov
+    implementation libs.jackson.databind
 
     testImplementation libs.junit
     testImplementation libs.coroutines.test

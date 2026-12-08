@@ -6,6 +6,7 @@
 
 - Upgrade the Android build stack: Gradle 8.11.1, Android Gradle Plugin 8.7.3, Kotlin 2.0.21, Java 17, `compileSdk`/`targetSdk` 35.
 - Align `kotlinx-coroutines` to 1.9.0 and upgrade Retrofit 2.11.0, OkHttp 4.12.0, AndroidX Core KTX 1.15.0, AppCompat 1.7.0, Gson 2.11.0, and Web3j 4.12.2.
+- Force-resolve Web3j transitive deps to patched `bcprov-jdk18on` 1.87 and Jackson 2.18.11 (Socket Security).
 - Replace deprecated `androidx.security:security-crypto` (EncryptedSharedPreferences) with Android Keystore AES-GCM (`KeystoreEncryptedPrefs`).
 - JitPack builds with JDK 17. Published coordinates are `com.github.MetaMask:session-manager-android`.
 - Add Gradle version catalog, ktlint, Android Lint config, CI, Dependabot, CodeQL, and CODEOWNERS.
