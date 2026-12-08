@@ -70,7 +70,12 @@ dependencies {
     implementation libs.okhttp.logging
     implementation libs.coroutines.android
     implementation libs.coroutines.core
-    implementation libs.web3j.core
+    // Only crypto APIs are used; exclude unused native/desktop transitves Socket flags
+    implementation(libs.web3j.crypto) {
+        exclude group: "io.consensys.protocols", module: "jc-kzg-4844"
+        exclude group: "com.github.jnr"
+        exclude group: "org.java-websocket"
+    }
     // Explicit pins so Socket/Gradle see patched versions (web3j still declares older ones)
     implementation libs.bouncycastle.bcprov
     implementation libs.jackson.databind
