@@ -7,6 +7,8 @@ import com.web3auth.session_manager_android.auth.storage.IStorageAdapter
 import com.web3auth.session_manager_android.auth.storage.MemoryStorageAdapter
 import com.web3auth.session_manager_android.crypto.SessionCrypto
 import com.web3auth.session_manager_android.util.HexUtils
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -20,8 +22,6 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import java.util.concurrent.CompletableFuture
-import java.util.concurrent.TimeUnit
 
 private data class ResolvedStorage(
     val sessionId: IStorageAdapter,
@@ -234,8 +234,7 @@ class AuthSessionManager(
     fun setTokensAsync(tokens: AuthTokens): CompletableFuture<Void> = futureVoid { setTokens(tokens) }
     fun authorizeAsync(): CompletableFuture<String?> = future { authorize() }
     fun logoutAsync(): CompletableFuture<Void> = futureVoid { logout() }
-    fun ensureRefreshAsync(skipIfFresh: Boolean = false): CompletableFuture<RefreshResponse> =
-        future { ensureRefresh(skipIfFresh) }
+    fun ensureRefreshAsync(skipIfFresh: Boolean = false): CompletableFuture<RefreshResponse> = future { ensureRefresh(skipIfFresh) }
     fun handleUnauthorizedAsync(): CompletableFuture<String> = future { handleUnauthorized() }
     fun clearSessionDataAsync(): CompletableFuture<Void> = futureVoid { clearSessionData() }
     fun getStateAsync(): CompletableFuture<SessionState> = future { getState() }
@@ -337,25 +336,22 @@ class AuthSessionManager(
         }
     }
 
-    private suspend fun postJson(
-        url: String,
-        body: Map<String, String>,
-        headers: Map<String, String>
-    ): String = withContext(Dispatchers.IO) {
-        val mediaType = "application/json; charset=utf-8".toMediaType()
-        val json = gson.toJson(body)
-        val requestBuilder = Request.Builder()
-            .url(url)
-            .post(json.toRequestBody(mediaType))
-        headers.forEach { (k, v) -> requestBuilder.addHeader(k, v) }
-        httpClient.newCall(requestBuilder.build()).execute().use { response ->
-            val responseBody = response.body?.string().orEmpty()
-            if (!response.isSuccessful) {
-                throw AuthError("HTTP ${response.code}", AuthErrorCode.NETWORK)
+    private suspend fun postJson(url: String, body: Map<String, String>, headers: Map<String, String>): String =
+        withContext(Dispatchers.IO) {
+            val mediaType = "application/json; charset=utf-8".toMediaType()
+            val json = gson.toJson(body)
+            val requestBuilder = Request.Builder()
+                .url(url)
+                .post(json.toRequestBody(mediaType))
+            headers.forEach { (k, v) -> requestBuilder.addHeader(k, v) }
+            httpClient.newCall(requestBuilder.build()).execute().use { response ->
+                val responseBody = response.body?.string().orEmpty()
+                if (!response.isSuccessful) {
+                    throw AuthError("HTTP ${response.code}", AuthErrorCode.NETWORK)
+                }
+                responseBody
             }
-            responseBody
         }
-    }
 
     private fun <T> future(block: suspend () -> T): CompletableFuture<T> {
         val result = CompletableFuture<T>()

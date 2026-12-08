@@ -3,44 +3,34 @@ package com.web3auth.session_manager_android.keystore
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
-import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKey
-import org.bouncycastle.asn1.ASN1EncodableVector
-import org.bouncycastle.asn1.ASN1Integer
-import org.bouncycastle.asn1.DERSequence
-import org.bouncycastle.jce.provider.BouncyCastleProvider
-import org.bouncycastle.util.encoders.Hex
+import com.web3auth.session_manager_android.storage.KeystoreEncryptedPrefs
 import com.web3auth.session_manager_android.util.HexUtils
-import org.web3j.crypto.ECKeyPair
-import org.web3j.crypto.Hash
-import org.web3j.crypto.Keys
 import java.math.BigInteger
 import java.nio.charset.StandardCharsets
 import java.security.SecureRandom
 import java.security.Security
 import javax.crypto.KeyGenerator
+import org.bouncycastle.asn1.ASN1EncodableVector
+import org.bouncycastle.asn1.ASN1Integer
+import org.bouncycastle.asn1.DERSequence
+import org.bouncycastle.jce.provider.BouncyCastleProvider
+import org.bouncycastle.util.encoders.Hex
+import org.web3j.crypto.ECKeyPair
+import org.web3j.crypto.Hash
+import org.web3j.crypto.Keys
 
 object KeyStoreManager {
     private const val Android_KEY_STORE = "AndroidKeyStore"
     private const val WEB3AUTH = "Web3Auth"
     const val SESSION_ID_TAG = "sessionId"
-    private lateinit var sharedPreferences: EncryptedSharedPreferences
+    private lateinit var sharedPreferences: KeystoreEncryptedPrefs
 
     init {
         setupBouncyCastle()
     }
 
     fun initializePreferences(context: Context) {
-            val keyGenParameterSpec = MasterKey.Builder(context)
-                .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-                .build()
-            sharedPreferences = EncryptedSharedPreferences.create(
-                context,
-                WEB3AUTH,
-                keyGenParameterSpec,
-                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-            ) as EncryptedSharedPreferences
+        sharedPreferences = KeystoreEncryptedPrefs(context, WEB3AUTH)
     }
 
     /**
@@ -65,7 +55,7 @@ object KeyStoreManager {
      * Store encrypted data into preferences
      */
     fun savePreferenceData(key: String, data: String) {
-        sharedPreferences.edit().putString(key, data)?.apply()
+        sharedPreferences.putString(key, data)
     }
 
     /**
@@ -80,7 +70,7 @@ object KeyStoreManager {
      */
     fun deletePreferencesData(key: String) {
         if (this::sharedPreferences.isInitialized) {
-            sharedPreferences.edit().remove(key)?.apply()
+            sharedPreferences.remove(key)
         }
     }
 

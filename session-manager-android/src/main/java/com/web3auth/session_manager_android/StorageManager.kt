@@ -16,11 +16,11 @@ import com.web3auth.session_manager_android.storage.EncryptedPrefsStorage
 import com.web3auth.session_manager_android.types.ErrorCode
 import com.web3auth.session_manager_android.types.SessionManagerError
 import com.web3auth.session_manager_android.util.HexUtils
+import java.util.concurrent.CompletableFuture
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import java.util.concurrent.CompletableFuture
 
 open class StorageManager private constructor(
     private val context: Context?,

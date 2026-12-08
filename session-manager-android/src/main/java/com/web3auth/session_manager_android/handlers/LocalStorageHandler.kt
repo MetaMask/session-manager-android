@@ -16,18 +16,11 @@ class LocalStorageHandler(
         return "$baseStorageKey${HexUtils.remove0x(key)}"
     }
 
-    override suspend fun storeData(
-        key: String,
-        data: String,
-        options: StorageHandlerStoreOptions
-    ) {
+    override suspend fun storeData(key: String, data: String, options: StorageHandlerStoreOptions) {
         storage.setItem(getStorageKey(key), data)
     }
 
-    override suspend fun retrieveData(
-        key: String,
-        options: StorageHandlerRetrieveOptions
-    ): String? {
+    override suspend fun retrieveData(key: String, options: StorageHandlerRetrieveOptions): String? {
         val storageKey = getStorageKey(key)
         val localData = storage.getItem(storageKey) ?: return null
         return try {

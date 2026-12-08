@@ -1,28 +1,13 @@
 package com.web3auth.session_manager_android.auth.storage
 
 import android.content.Context
-import android.content.SharedPreferences
-import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKey
+import com.web3auth.session_manager_android.storage.KeystoreEncryptedPrefs
 
 class EncryptedSharedPreferencesAdapter(
     context: Context,
     prefsName: String
 ) : IStorageAdapter {
-    private val prefs: SharedPreferences
-
-    init {
-        val masterKey = MasterKey.Builder(context.applicationContext)
-            .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-            .build()
-        prefs = EncryptedSharedPreferences.create(
-            context.applicationContext,
-            prefsName,
-            masterKey,
-            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-        )
-    }
+    private val prefs = KeystoreEncryptedPrefs(context.applicationContext, prefsName)
 
     override suspend fun get(key: String): String? {
         return try {
@@ -34,7 +19,7 @@ class EncryptedSharedPreferencesAdapter(
 
     override suspend fun set(key: String, value: String) {
         try {
-            prefs.edit().putString(key, value).commit()
+            prefs.putString(key, value)
         } catch (_: Exception) {
             // Storage full or unavailable
         }
@@ -42,7 +27,7 @@ class EncryptedSharedPreferencesAdapter(
 
     override suspend fun remove(key: String) {
         try {
-            prefs.edit().remove(key).commit()
+            prefs.remove(key)
         } catch (_: Exception) {
             // Ignore
         }

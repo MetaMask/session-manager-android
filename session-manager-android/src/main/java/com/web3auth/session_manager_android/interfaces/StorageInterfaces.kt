@@ -35,15 +35,8 @@ data class StorageHandlerRetrieveOptions(
 
 interface StorageHandler {
     fun getStorageKey(key: String): String
-    suspend fun storeData(
-        key: String,
-        data: String,
-        options: StorageHandlerStoreOptions = StorageHandlerStoreOptions()
-    )
-    suspend fun retrieveData(
-        key: String,
-        options: StorageHandlerRetrieveOptions = StorageHandlerRetrieveOptions()
-    ): String?
+    suspend fun storeData(key: String, data: String, options: StorageHandlerStoreOptions = StorageHandlerStoreOptions())
+    suspend fun retrieveData(key: String, options: StorageHandlerRetrieveOptions = StorageHandlerRetrieveOptions()): String?
     fun clearStorage(key: String)
     fun clearOrphanedData(baseKey: String = "")
 }

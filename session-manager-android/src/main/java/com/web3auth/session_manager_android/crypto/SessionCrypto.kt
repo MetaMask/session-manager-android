@@ -5,8 +5,8 @@ import com.web3auth.session_manager_android.keystore.KeyStoreManager
 import com.web3auth.session_manager_android.types.AES256CBC
 import com.web3auth.session_manager_android.types.Ecies
 import com.web3auth.session_manager_android.util.HexUtils
-import org.bouncycastle.util.encoders.Hex
 import java.nio.charset.StandardCharsets
+import org.bouncycastle.util.encoders.Hex
 
 /**
  * Encrypt/decrypt/sign helpers shared by ServerHandler and AuthSessionManager.

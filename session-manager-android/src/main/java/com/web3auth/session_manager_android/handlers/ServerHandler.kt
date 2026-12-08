@@ -21,11 +21,7 @@ class ServerHandler(
         return KeyStoreManager.getUncompressedPubKey(key)
     }
 
-    override suspend fun storeData(
-        key: String,
-        data: String,
-        options: StorageHandlerStoreOptions
-    ) {
+    override suspend fun storeData(key: String, data: String, options: StorageHandlerStoreOptions) {
         val pubKey = getStorageKey(key)
         val encData = SessionCrypto.encrypt(key, data)
         val signature = SessionCrypto.sign(key, encData)
@@ -54,10 +50,7 @@ class ServerHandler(
         }
     }
 
-    override suspend fun retrieveData(
-        key: String,
-        options: StorageHandlerRetrieveOptions
-    ): String? {
+    override suspend fun retrieveData(key: String, options: StorageHandlerRetrieveOptions): String? {
         val pubKey = getStorageKey(key)
         val response = api.authorizeSession(
             origin = options.origin,

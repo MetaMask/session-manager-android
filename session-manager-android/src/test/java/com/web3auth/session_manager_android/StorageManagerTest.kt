@@ -6,6 +6,7 @@ import com.web3auth.session_manager_android.interfaces.StorageHandlerRetrieveOpt
 import com.web3auth.session_manager_android.interfaces.StorageHandlerStoreOptions
 import com.web3auth.session_manager_android.interfaces.StorageOperation
 import com.web3auth.session_manager_android.storage.MapStorage
+import java.util.concurrent.ExecutionException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -13,7 +14,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.concurrent.ExecutionException
 
 class FakeServerHandler : StorageHandler {
     val stored = mutableMapOf<String, String>()

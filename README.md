@@ -1,6 +1,6 @@
 # Torus Session Manager Android
 
-[![](https://jitpack.io/v/com.github.web3auth/session-manager-android.svg)](https://jitpack.io/#com.github.web3auth/session-manager-android)
+[![](https://jitpack.io/v/com.github.MetaMask/session-manager-android.svg)](https://jitpack.io/#com.github.MetaMask/session-manager-android)
 
 > Web3Auth is where passwordless auth meets non-custodial key infrastructure for Web3 apps and wallets. By aggregating OAuth (Google, Twitter, Discord) logins, different wallets and innovative Multi Party Computation (MPC) - Web3Auth provides a seamless login experience to every user on your application.
 
@@ -14,7 +14,7 @@ Torus Session Manager Android creates, authorizes, updates, and invalidates encr
 - Multi network support
 - All public APIs return `CompletableFuture`s
 - Configurable session server URL (required; no silent fallback)
-- Optional EncryptedSharedPreferences local cache for StorageManager
+- Optional Android Keystore AES-GCM local cache for StorageManager
 - Auth token lifecycle with refresh deduplication and 401 retry
 
 ## Getting Started
@@ -28,7 +28,7 @@ repositories {
   maven { url "https://jitpack.io" }
 }
 dependencies {
-  implementation 'com.github.web3auth:session-manager-android:4.0.0'
+  implementation 'com.github.MetaMask:session-manager-android:4.0.0'
 }
 ```
 
@@ -43,6 +43,7 @@ Open your app's `AndroidManifest.xml` file and add the following permission:
 ## Requirements
 
 - Android API version 26 or newer is required.
+- Library consumers should compile with JDK 17.
 
 ## Storage Manager
 
@@ -109,7 +110,9 @@ val users = http.get(
 session.logoutAsync().get()
 ```
 
-By default, session ID / access token / ID token and the refresh token are stored in separate `EncryptedSharedPreferences` files. Pass `StorageConfig` to override adapters (`MemoryStorageAdapter` is useful in tests).
+By default, session ID / access token / ID token and the refresh token are stored in separate Android Keystore AES-GCM preference files. Pass `StorageConfig` to override adapters (`MemoryStorageAdapter` is useful in tests).
+
+If you upgrade from a version that used `androidx.security:security-crypto`, previously cached tokens cannot be decrypted. The library writes new values to a `_v2` prefs file when a legacy EncryptedSharedPreferences file is present. Users should sign in again after upgrading.
 
 ## Migration from SessionManager (v3)
 
