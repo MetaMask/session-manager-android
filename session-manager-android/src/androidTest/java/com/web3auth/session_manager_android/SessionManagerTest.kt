@@ -5,13 +5,13 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.web3auth.session_manager_android.interfaces.SESSION_SERVER_API_URL
 import com.web3auth.session_manager_android.keystore.KeyStoreManager
 import com.web3auth.session_manager_android.types.AES256CBC
+import java.util.concurrent.ExecutionException
 import junit.framework.TestCase.assertEquals
 import junit.framework.TestCase.assertTrue
 import org.bouncycastle.util.encoders.Hex
 import org.json.JSONObject
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.util.concurrent.ExecutionException
 
 @RunWith(AndroidJUnit4::class)
 class SessionManagerTest {

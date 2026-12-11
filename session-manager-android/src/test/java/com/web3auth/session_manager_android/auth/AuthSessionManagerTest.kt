@@ -3,6 +3,7 @@ package com.web3auth.session_manager_android.auth
 import com.web3auth.session_manager_android.auth.storage.MemoryStorageAdapter
 import com.web3auth.session_manager_android.crypto.SessionCrypto
 import com.web3auth.session_manager_android.keystore.KeyStoreManager
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
@@ -17,7 +18,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.util.concurrent.atomic.AtomicInteger
 
 class AuthSessionManagerTest {
 

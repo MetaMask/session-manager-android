@@ -5,5 +5,5 @@ import androidx.annotation.Keep
 @Keep
 data class StoreApiResponse(
     val message: String? = null,
-    val success: Boolean? = false,
+    val success: Boolean? = false
 )

@@ -1,16 +1,17 @@
 plugins {
-    id 'com.android.library'
-    id 'org.jetbrains.kotlin.android'
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.ktlint)
     id 'maven-publish'
 }
 
 android {
     namespace 'com.web3auth.session_manager_android'
-    compileSdk 34
+    compileSdk libs.versions.compileSdk.get().toInteger()
 
     defaultConfig {
-        minSdk 26
-        targetSdk 34
+        minSdk libs.versions.minSdk.get().toInteger()
+        targetSdk libs.versions.targetSdk.get().toInteger()
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles "consumer-rules.pro"
@@ -22,50 +23,75 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
+    buildFeatures {
+        buildConfig true
+    }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
     kotlinOptions {
-        jvmTarget = '1.8'
+        jvmTarget = libs.versions.jvmTarget.get()
+    }
+    lint {
+        abortOnError true
+        xmlReport true
+        lintConfig file("lint.xml")
+    }
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+        }
+    }
+}
+
+ktlint {
+    android = true
+    ignoreFailures = false
+}
+
+configurations.configureEach {
+    resolutionStrategy {
+        force(
+            libs.bouncycastle.bcprov.get(),
+            libs.jackson.core.get(),
+            libs.jackson.databind.get(),
+            libs.jackson.annotations.get()
+        )
     }
 }
 
 dependencies {
+    implementation libs.androidx.core.ktx
+    implementation libs.androidx.appcompat
+    implementation libs.gson
+    implementation libs.retrofit
+    implementation libs.retrofit.converter.gson
+    implementation libs.okhttp.logging
+    implementation libs.coroutines.android
+    implementation libs.coroutines.core
+    // Only crypto APIs are used; exclude unused native/desktop transitves Socket flags
+    implementation(libs.web3j.crypto) {
+        exclude group: "io.consensys.protocols", module: "jc-kzg-4844"
+        exclude group: "com.github.jnr"
+        exclude group: "org.java-websocket"
+    }
+    // Explicit pins so Socket/Gradle see patched versions (web3j still declares older ones)
+    implementation libs.bouncycastle.bcprov
+    implementation libs.jackson.databind
 
-    implementation 'androidx.core:core-ktx:1.7.0'
-    implementation 'androidx.appcompat:appcompat:1.6.1'
-
-    // Encoding
-    implementation 'com.google.code.gson:gson:2.10.1'
-
-    // retrofit
-    implementation 'com.squareup.retrofit2:retrofit:2.9.0'
-    implementation 'com.squareup.okhttp3:logging-interceptor:4.9.0'
-
-    // Gson
-    implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
-
-    // coroutine
-    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
-    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.6.4'
-
-    // android security
-    implementation 'androidx.security:security-crypto:1.1.0-alpha06'
-    implementation 'org.web3j:core:4.8.8-android'
-
-    testImplementation 'junit:junit:4.13.2'
-    testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.6.4'
-    testImplementation 'com.squareup.okhttp3:mockwebserver:4.9.0'
-    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
-    androidTestImplementation 'com.squareup.okhttp3:mockwebserver:4.9.0'
+    testImplementation libs.junit
+    testImplementation libs.coroutines.test
+    testImplementation libs.okhttp.mockwebserver
+    androidTestImplementation libs.androidx.junit
+    androidTestImplementation libs.androidx.espresso.core
+    androidTestImplementation libs.okhttp.mockwebserver
 }
 
-project.afterEvaluate {
-    publishing {
-        publications {
-            release(MavenPublication) {
+publishing {
+    publications {
+        release(MavenPublication) {
+            afterEvaluate {
                 from components.release
             }
         }

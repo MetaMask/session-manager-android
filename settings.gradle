@@ -13,6 +13,5 @@ dependencyResolutionManagement {
         maven { url "https://jitpack.io" }
     }
 }
-rootProject.name = "app"
-include ':app'
+rootProject.name = "session-manager-android"
 include ':session-manager-android'

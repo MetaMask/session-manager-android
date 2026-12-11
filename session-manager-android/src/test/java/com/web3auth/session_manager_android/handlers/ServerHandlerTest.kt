@@ -66,6 +66,23 @@ class ServerHandlerTest {
     }
 
     @Test
+    fun storeData_create_forwardsLongTimeoutWithoutClamp() = runBlocking {
+        val oneYear = 365 * 86400
+        server.enqueue(MockResponse().setBody("{}").setResponseCode(200))
+        handler.storeData(
+            sessionId,
+            """{"user":"1"}""",
+            StorageHandlerStoreOptions(
+                operation = StorageOperation.CREATE,
+                timeout = oneYear,
+                allowedOrigin = "*"
+            )
+        )
+        val body = Gson().fromJson(server.takeRequest().body.readUtf8(), JsonObject::class.java)
+        assertEquals(oneYear, body.get("timeout").asInt)
+    }
+
+    @Test
     fun storeData_update_usesPutWithoutTimeout() = runBlocking {
         server.enqueue(MockResponse().setBody("{}").setResponseCode(200))
         handler.storeData(

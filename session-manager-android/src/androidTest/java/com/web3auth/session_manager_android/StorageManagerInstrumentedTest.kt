@@ -2,9 +2,9 @@ package com.web3auth.session_manager_android
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.google.gson.Gson
 import com.web3auth.session_manager_android.crypto.SessionCrypto
 import com.web3auth.session_manager_android.interfaces.StorageManagerOptions
-import com.google.gson.Gson
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.json.JSONObject

@@ -2,7 +2,7 @@ package com.web3auth.session_manager_android.storage
 
 /**
  * Minimal key-value store used by [com.web3auth.session_manager_android.handlers.LocalStorageHandler].
- * Production uses EncryptedSharedPreferences; tests can inject an in-memory map.
+ * Production uses Android Keystore AES-GCM prefs; tests can inject an in-memory map.
  */
 interface SimpleStorage {
     fun getItem(key: String): String?

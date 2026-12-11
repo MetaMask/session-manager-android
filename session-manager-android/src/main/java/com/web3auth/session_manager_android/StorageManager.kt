@@ -16,17 +16,25 @@ import com.web3auth.session_manager_android.storage.EncryptedPrefsStorage
 import com.web3auth.session_manager_android.types.ErrorCode
 import com.web3auth.session_manager_android.types.SessionManagerError
 import com.web3auth.session_manager_android.util.HexUtils
+import java.util.concurrent.CompletableFuture
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import java.util.concurrent.CompletableFuture
 
 open class StorageManager private constructor(
     private val context: Context?,
     val sessionServerBaseUrl: String,
     val sessionNamespace: String?,
     val allowedOrigin: String,
+    /**
+     * Session lifetime in seconds, forwarded to the session server as `timeout` on create.
+     *
+     * Default is [DEFAULT_SESSION_TIMEOUT] (86400 / 1 day). There is no client-side max clamp —
+     * (`sessionTime` is used
+     * as provided, including `365 * 86400` for 1 year). Values `<= 0` (or unset via options) fall
+     * back to the default.
+     */
     val sessionTime: Int,
     private val useLocalStorage: Boolean,
     private val serverHandler: StorageHandler,

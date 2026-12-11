@@ -6,6 +6,7 @@ import com.web3auth.session_manager_android.interfaces.StorageHandlerRetrieveOpt
 import com.web3auth.session_manager_android.interfaces.StorageHandlerStoreOptions
 import com.web3auth.session_manager_android.interfaces.StorageOperation
 import com.web3auth.session_manager_android.storage.MapStorage
+import java.util.concurrent.ExecutionException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -13,16 +14,17 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.concurrent.ExecutionException
 
 class FakeServerHandler : StorageHandler {
     val stored = mutableMapOf<String, String>()
     val operations = mutableListOf<StorageOperation>()
+    val timeouts = mutableListOf<Int?>()
 
     override fun getStorageKey(key: String): String = "server:$key"
 
     override suspend fun storeData(key: String, data: String, options: StorageHandlerStoreOptions) {
         operations.add(options.operation)
+        timeouts.add(options.timeout)
         stored[key] = data
     }
 
@@ -74,6 +76,42 @@ class StorageManagerTest {
     @Test(expected = IllegalArgumentException::class)
     fun setSessionId_rejectsNonHex() {
         StorageManager.createForTest(serverHandler = FakeServerHandler()).setSessionId("not-hex")
+    }
+
+    @Test
+    fun sessionTime_defaultIsOneDay() {
+        val manager = StorageManager.createForTest(serverHandler = FakeServerHandler())
+        assertEquals(86400, manager.sessionTime)
+    }
+
+    @Test
+    fun sessionTime_isNotClamped() {
+        val oneYear = 365 * 86400
+        val beyondOneYear = oneYear + 86400
+        val yearSession = StorageManager.createForTest(
+            sessionTime = oneYear,
+            serverHandler = FakeServerHandler()
+        )
+        val beyondSession = StorageManager.createForTest(
+            sessionTime = beyondOneYear,
+            serverHandler = FakeServerHandler()
+        )
+        assertEquals(oneYear, yearSession.sessionTime)
+        assertEquals(beyondOneYear, beyondSession.sessionTime)
+    }
+
+    @Test
+    fun createSession_forwardsUnclampedSessionTimeAsTimeout() {
+        val oneYear = 365 * 86400
+        val server = FakeServerHandler()
+        val manager = StorageManager.createForTest(
+            sessionId = sessionId(),
+            sessionTime = oneYear,
+            serverHandler = server
+        )
+        manager.createSession("""{"user":"1"}""").get()
+        assertEquals(listOf(StorageOperation.CREATE), server.operations)
+        assertEquals(listOf(oneYear), server.timeouts)
     }
 
     @Test
