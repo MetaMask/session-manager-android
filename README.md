@@ -28,7 +28,7 @@ repositories {
   maven { url "https://jitpack.io" }
 }
 dependencies {
-  implementation 'com.github.MetaMask:session-manager-android:4.0.0'
+  implementation 'com.github.MetaMask:session-manager-android:4.0.1'
 }
 ```
 
@@ -126,7 +126,7 @@ If you upgrade from a version that used `androidx.security:security-crypto`, pre
 
 `SessionManager` remains as a `@Deprecated` subclass of `StorageManager` and also requires `sessionServerBaseUrl`.
 
-Default session timeout is **86400 seconds** (1 day). There is **no client-side max clamp** on `sessionTime`, long values such as 1 year are forwarded to the session server as provided. The previous Android default was 30 days, and older `SessionManager` releases capped create timeouts at 30 days.
+Default session timeout is **86400 seconds** (1 day). There is **no client-side max clamp** on `sessionTime` (parity with `@toruslabs/session-manager` and session-manager-swift 7.0.2); pass `365 * 86400` for 1 year — the value is forwarded to the session server as provided. The previous Android default was 30 days, and older `SessionManager` releases capped create timeouts at 30 days.
 
 `generateRandomSessionKey()` now returns a `0x`-prefixed 64-character hex string.
 

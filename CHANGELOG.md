@@ -4,7 +4,8 @@
 
 ### Changed
 
-- Confirm `sessionTime` has no client-side max clamp. Default remains `86400`; caller-provided values including 1 year+ are forwarded on create. Older `SessionManager` used `min(sessionTime, 30 * 86400)`.
+- Target JitPack coordinate `com.github.MetaMask:session-manager-android:4.0.1` (tag when releasing).
+- `sessionTime` has no client-side max clamp (parity with `@toruslabs/session-manager` and session-manager-swift 7.0.2). Default remains `86400` (1 day); callers may pass `365 * 86400` (1 year) or larger and the value is forwarded as create `timeout`. Older `SessionManager` used `min(sessionTime, 30 * 86400)`.
 - Upgrade the Android build stack: Gradle 8.11.1, Android Gradle Plugin 8.7.3, Kotlin 2.0.21, Java 17, `compileSdk`/`targetSdk` 35.
 - Align `kotlinx-coroutines` to 1.9.0 and upgrade Retrofit 2.11.0, OkHttp 4.12.0, AndroidX Core KTX 1.15.0, AppCompat 1.7.0, Gson 2.11.0, and Web3j crypto 4.12.2 (replacing full `web3j:core` / old `-android` artifact).
 - Force-resolve Web3j transitive deps to patched `bcprov-jdk18on` 1.87 and Jackson 2.18.11; exclude unused native JNR / jc-kzg-4844 transitves (Socket Security).
