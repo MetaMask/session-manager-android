@@ -27,6 +27,10 @@ open class StorageManager private constructor(
     val sessionServerBaseUrl: String,
     val sessionNamespace: String?,
     val allowedOrigin: String,
+    /**
+     * Session lifetime in seconds, forwarded to the session server as `timeout` on create.
+     * Default is [DEFAULT_SESSION_TIMEOUT] (86400 / 1 day). Values `<= 0` (or unset via options) fall back to the default.
+     */
     val sessionTime: Int,
     private val useLocalStorage: Boolean,
     private val serverHandler: StorageHandler,
